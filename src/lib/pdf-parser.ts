@@ -13,7 +13,7 @@ export async function parsePDF(buffer: Buffer): Promise<ParseResult> {
   const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js');
   console.log('[pdf-parser] pdf-parse importado OK');
   const data = await pdfParse(buffer);
-  console.log('[pdf-parser] Texto extraído, length:', data.text?.length, 'páginas:', data.numpages);
+  console.log('[pdf-parser] Texto extraído, length:', data.text?.length);
   const text: string = data.text;
 
   const lines = text.split('\n').map((l: string) => l.trim()).filter((l: string) => l.length > 0);
