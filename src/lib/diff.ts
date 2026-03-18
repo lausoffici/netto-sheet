@@ -1,22 +1,20 @@
-import { getDb, getDefaultMarkup, calculateSellPrice } from './db';
+import { sql, getDefaultMarkup, calculateSellPrice } from './db';
 import { ParsedProduct, DiffResult, ProductWithCategory } from './types';
 
-export function computeDiff(parsedProducts: ParsedProduct[]): DiffResult {
-  const db = getDb();
-  const defaultMarkup = getDefaultMarkup();
+export async function computeDiff(parsedProducts: ParsedProduct[]): Promise<DiffResult> {
+  const defaultMarkup = await getDefaultMarkup();
 
-  const existingProducts = db.prepare(`
+  const existingProducts = await sql`
     SELECT p.*, c.name as category_name, c.markup_percent as category_markup
     FROM products p
     JOIN categories c ON p.category_id = c.id
-    WHERE p.is_active = 1
-  `).all() as (ProductWithCategory)[];
+    WHERE p.is_active = true
+  ` as ProductWithCategory[];
 
-  // Build lookup map: "category|name" -> product
   const existingMap = new Map<string, ProductWithCategory>();
   for (const p of existingProducts) {
     const key = `${p.category_name}|${p.name}`.toLowerCase();
-    p.effective_markup = (p.markup_percent ?? p.category_markup ?? defaultMarkup);
+    p.effective_markup = p.markup_percent ?? p.category_markup ?? defaultMarkup;
     p.sell_price = calculateSellPrice(p.list_price, p.markup_percent, p.category_markup, defaultMarkup);
     existingMap.set(key, p);
   }
@@ -47,7 +45,6 @@ export function computeDiff(parsedProducts: ParsedProduct[]): DiffResult {
     }
   }
 
-  // Products in DB but not in PDF
   const removed = existingProducts.filter(p => {
     const key = `${p.category_name}|${p.name}`.toLowerCase();
     return !seenKeys.has(key);
@@ -56,72 +53,54 @@ export function computeDiff(parsedProducts: ParsedProduct[]): DiffResult {
   return { new_products, price_changed, unchanged, removed };
 }
 
-export function applyChanges(
+export async function applyChanges(
   parsedProducts: ParsedProduct[],
   listDate: string,
   filename: string
-): { priceListId: number; productCount: number } {
-  const db = getDb();
+): Promise<{ priceListId: number; productCount: number }> {
+  // Create price list record
+  const listRows = await sql`
+    INSERT INTO price_lists (filename, list_date, product_count)
+    VALUES (${filename}, ${listDate}, ${parsedProducts.length})
+    RETURNING id
+  `;
+  const priceListId = listRows[0].id as number;
 
-  const result = db.transaction(() => {
-    // Create price list record
-    const insertList = db.prepare(
-      'INSERT INTO price_lists (filename, list_date, product_count) VALUES (?, ?, ?)'
-    );
-    const listResult = insertList.run(filename, listDate, parsedProducts.length);
-    const priceListId = listResult.lastInsertRowid as number;
+  for (const p of parsedProducts) {
+    // Upsert category
+    await sql`INSERT INTO categories (name) VALUES (${p.category}) ON CONFLICT (name) DO NOTHING`;
+    const catRows = await sql`SELECT id FROM categories WHERE name = ${p.category}`;
+    const catId = catRows[0].id as number;
 
-    // Ensure categories exist
-    const insertCategory = db.prepare(
-      'INSERT OR IGNORE INTO categories (name) VALUES (?)'
-    );
-    const getCategory = db.prepare(
-      'SELECT id FROM categories WHERE name = ?'
-    );
-
-    // Upsert products
-    const upsertProduct = db.prepare(`
+    // Upsert product
+    await sql`
       INSERT INTO products (category_id, name, list_price, cash_price, last_seen_in, updated_at)
-      VALUES (?, ?, ?, ?, ?, datetime('now'))
-      ON CONFLICT(name, category_id) DO UPDATE SET
-        list_price = excluded.list_price,
-        cash_price = excluded.cash_price,
-        last_seen_in = excluded.last_seen_in,
-        is_active = 1,
-        updated_at = datetime('now')
-    `);
+      VALUES (${catId}, ${p.name}, ${p.list_price}, ${p.cash_price}, ${priceListId}, NOW())
+      ON CONFLICT (name, category_id) DO UPDATE SET
+        list_price = EXCLUDED.list_price,
+        cash_price = EXCLUDED.cash_price,
+        last_seen_in = EXCLUDED.last_seen_in,
+        is_active = true,
+        updated_at = NOW()
+    `;
 
-    const insertHistory = db.prepare(`
+    const prodRows = await sql`SELECT id FROM products WHERE name = ${p.name} AND category_id = ${catId}`;
+    const prodId = prodRows[0].id as number;
+
+    await sql`
       INSERT INTO price_history (product_id, price_list_id, list_price, cash_price)
-      VALUES (?, ?, ?, ?)
-    `);
+      VALUES (${prodId}, ${priceListId}, ${p.list_price}, ${p.cash_price})
+    `;
+  }
 
-    const getProduct = db.prepare(`
-      SELECT id FROM products WHERE name = ? AND category_id = ?
-    `);
+  // Mark products not in this list as inactive
+  await sql`
+    UPDATE products SET is_active = false, updated_at = NOW()
+    WHERE last_seen_in != ${priceListId} AND is_active = true
+  `;
 
-    for (const p of parsedProducts) {
-      insertCategory.run(p.category);
-      const cat = getCategory.get(p.category) as { id: number };
+  // Update product count
+  await sql`UPDATE price_lists SET product_count = ${parsedProducts.length} WHERE id = ${priceListId}`;
 
-      upsertProduct.run(cat.id, p.name, p.list_price, p.cash_price, priceListId);
-
-      const prod = getProduct.get(p.name, cat.id) as { id: number };
-      insertHistory.run(prod.id, priceListId, p.list_price, p.cash_price);
-    }
-
-    // Mark products not in this list as inactive
-    db.prepare(`
-      UPDATE products SET is_active = 0, updated_at = datetime('now')
-      WHERE last_seen_in != ? AND is_active = 1
-    `).run(priceListId);
-
-    // Update product count
-    db.prepare('UPDATE price_lists SET product_count = ? WHERE id = ?')
-      .run(parsedProducts.length, priceListId);
-
-    return { priceListId, productCount: parsedProducts.length };
-  })();
-
-  return result;
+  return { priceListId, productCount: parsedProducts.length };
 }

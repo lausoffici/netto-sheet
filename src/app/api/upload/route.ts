@@ -3,6 +3,7 @@ import { parsePDF } from '@/lib/pdf-parser';
 import { computeDiff } from '@/lib/diff';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,15 +16,14 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // Save PDF to uploads/
-    const uploadsDir = path.join(process.cwd(), 'uploads');
+    // Save PDF to tmp uploads dir
+    const uploadsDir = path.join(os.tmpdir(), 'netto-uploads');
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
     const filename = `${Date.now()}-${file.name}`;
     fs.writeFileSync(path.join(uploadsDir, filename), buffer);
 
-    // Parse PDF
     const parseResult = await parsePDF(buffer);
 
     if (parseResult.products.length === 0) {
@@ -33,8 +33,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Compute diff against current DB
-    const diff = computeDiff(parseResult.products);
+    const diff = await computeDiff(parseResult.products);
 
     return NextResponse.json({
       filename,

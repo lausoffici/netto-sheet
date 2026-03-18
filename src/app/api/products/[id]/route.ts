@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { sql } from '@/lib/db';
 
 export async function PATCH(
   req: NextRequest,
@@ -8,11 +8,12 @@ export async function PATCH(
   try {
     const { id } = await params;
     const { markup_percent } = await req.json();
-    const db = getDb();
+    const value = markup_percent === null || markup_percent === '' ? null : Number(markup_percent);
 
-    db.prepare(
-      "UPDATE products SET markup_percent = ?, updated_at = datetime('now') WHERE id = ?"
-    ).run(markup_percent === null || markup_percent === '' ? null : Number(markup_percent), Number(id));
+    await sql`
+      UPDATE products SET markup_percent = ${value}, updated_at = NOW()
+      WHERE id = ${Number(id)}
+    `;
 
     return NextResponse.json({ success: true });
   } catch (error) {

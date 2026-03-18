@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { sql } from '@/lib/db';
 import { Category } from '@/lib/types';
 
 export async function GET() {
   try {
-    const db = getDb();
-    const categories = db.prepare(
-      'SELECT * FROM categories ORDER BY name'
-    ).all() as Category[];
+    const categories = await sql`SELECT * FROM categories ORDER BY name` as Category[];
     return NextResponse.json(categories);
   } catch (error) {
     console.error('Categories error:', error);
@@ -18,11 +15,9 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   try {
     const { id, markup_percent } = await req.json();
-    const db = getDb();
+    const value = markup_percent === null || markup_percent === '' ? null : Number(markup_percent);
 
-    db.prepare(
-      "UPDATE categories SET markup_percent = ? WHERE id = ?"
-    ).run(markup_percent === null || markup_percent === '' ? null : Number(markup_percent), Number(id));
+    await sql`UPDATE categories SET markup_percent = ${value} WHERE id = ${Number(id)}`;
 
     return NextResponse.json({ success: true });
   } catch (error) {

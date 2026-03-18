@@ -1,8 +1,13 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { Save } from 'lucide-react';
 import CategoryMarkup from '@/components/CategoryMarkup';
 import { Category } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 
 export default function SettingsPage() {
   const [defaultMarkup, setDefaultMarkup] = useState<string>('30');
@@ -50,49 +55,60 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Configuración</h1>
+      <h1 className="text-2xl font-bold tracking-tight mb-6">Configuración</h1>
 
-      {/* Default markup */}
-      <div className="bg-white rounded-lg border p-6 mb-6">
-        <h2 className="text-lg font-semibold mb-4">Markup por defecto</h2>
-        <p className="text-sm text-gray-500 mb-4">
-          Este porcentaje se usa para productos y categorías sin markup específico.
-        </p>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              value={defaultMarkup}
-              onChange={e => setDefaultMarkup(e.target.value)}
-              className="w-24 px-3 py-2 border rounded-lg text-center"
-              min="0"
-              step="1"
-            />
-            <span className="text-gray-500">%</span>
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="text-base">Markup por defecto</CardTitle>
+          <CardDescription>
+            Este porcentaje se usa para productos y categorías sin markup específico.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="default-markup" className="sr-only">
+                Markup %
+              </Label>
+              <Input
+                id="default-markup"
+                type="number"
+                value={defaultMarkup}
+                onChange={e => setDefaultMarkup(e.target.value)}
+                className="w-24 text-center"
+                min="0"
+                step="1"
+              />
+              <span className="text-sm text-muted-foreground">%</span>
+            </div>
+            <Button
+              onClick={saveDefaultMarkup}
+              disabled={saving || defaultMarkup === savedMarkup}
+              size="sm"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {saving ? 'Guardando...' : 'Guardar'}
+            </Button>
           </div>
-          <button
-            onClick={saveDefaultMarkup}
-            disabled={saving || defaultMarkup === savedMarkup}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 text-sm"
-          >
-            {saving ? 'Guardando...' : 'Guardar'}
-          </button>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {/* Category markups */}
-      <div className="bg-white rounded-lg border p-6">
-        <h2 className="text-lg font-semibold mb-4">Markup por categoría</h2>
-        <p className="text-sm text-gray-500 mb-4">
-          Definí un markup específico por categoría. Si no se define, se usa el markup por defecto.
-          La columna &quot;Efectivo&quot; muestra el markup que realmente se aplica.
-        </p>
-        <CategoryMarkup
-          categories={categories}
-          defaultMarkup={parseFloat(defaultMarkup)}
-          onUpdate={handleCategoryUpdate}
-        />
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Markup por categoría</CardTitle>
+          <CardDescription>
+            Definí un markup específico por categoría. Si no se define, se usa el markup por
+            defecto. La columna &quot;Efectivo&quot; muestra el markup que realmente se aplica.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CategoryMarkup
+            categories={categories}
+            defaultMarkup={parseFloat(defaultMarkup)}
+            onUpdate={handleCategoryUpdate}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

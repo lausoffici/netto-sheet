@@ -20,7 +20,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <div className="flex min-h-screen">
           <Nav />
-          <main className="flex-1 p-8 bg-gray-50">{children}</main>
+          <main className="flex-1 p-8 bg-muted/30">{children}</main>
         </div>
       </body>
     </html>

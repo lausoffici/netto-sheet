@@ -1,5 +1,7 @@
 'use client';
 
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Category } from '@/lib/types';
 
 interface SearchBarProps {
@@ -18,18 +20,21 @@ export default function SearchBar({
   categories,
 }: SearchBarProps) {
   return (
-    <div className="flex gap-4 mb-4">
-      <input
-        type="text"
-        placeholder="Buscar producto..."
-        value={search}
-        onChange={e => onSearchChange(e.target.value)}
-        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
+    <div className="flex gap-3 mb-4">
+      <div className="relative flex-1">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          type="text"
+          placeholder="Buscar producto..."
+          value={search}
+          onChange={e => onSearchChange(e.target.value)}
+          className="pl-9"
+        />
+      </div>
       <select
         value={category}
         onChange={e => onCategoryChange(e.target.value)}
-        className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="px-3 py-2 border border-input bg-background text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
       >
         <option value="">Todas las categorías</option>
         {categories.map(c => (

@@ -2,85 +2,41 @@
   "name": "netto-sheet",
   "version": "1.0.3",
   "description": "Lista de precios y productos (Netto)",
-  "main": "electron/main.cjs",
   "private": true,
   "author": "",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:desktop": "next build && node scripts/copy-standalone.mjs",
-    "desktop:dev": "electron electron/main.cjs",
-    "desktop:win": "node scripts/download-node-win.mjs && next build && node scripts/copy-standalone.mjs && electron-builder --win",
-    "desktop:win:publish": "node scripts/download-node-win.mjs && next build && node scripts/copy-standalone.mjs && electron-builder --win --publish always",
+    "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
-    "better-sqlite3": "^12.8.0",
-    "electron-updater": "^6.3.9",
+    "@neondatabase/serverless": "^0.10.4",
+    "@radix-ui/react-label": "^2.1.8",
+    "@radix-ui/react-separator": "^1.1.8",
+    "@radix-ui/react-slot": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.577.0",
     "next": "16.1.7",
+    "next-auth": "^5.0.0-beta.25",
     "pdf-parse": "^1.1.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "tailwind-merge": "^3.5.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20",
     "@types/pdf-parse": "^1.1.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "adm-zip": "^0.5.16",
-    "electron": "^34.0.0",
-    "electron-builder": "^25.1.8",
+    "dotenv": "^17.3.1",
     "eslint": "^9",
     "eslint-config-next": "16.1.7",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5"
-  },
-  "build": {
-    "appId": "com.nettosheet.app",
-    "productName": "Netto Sheet",
-    "directories": {
-      "output": "dist-electron"
-    },
-    "files": [
-      "electron/**/*",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "electron/vendor/node-win",
-        "to": "nodejs",
-        "filter": [
-          "node.exe"
-        ]
-      },
-      {
-        "from": ".next/standalone",
-        "to": "standalone"
-      }
-    ],
-    "win": {
-      "target": [
-        "nsis"
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "installerLanguages": [
-        "es_ES",
-        "en_US"
-      ],
-      "language": "3082"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "lausoffici",
-        "repo": "netto-sheet"
-      }
-    ]
   }
 }

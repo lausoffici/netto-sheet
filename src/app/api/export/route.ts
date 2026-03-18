@@ -3,7 +3,7 @@ import { generateExcel } from '@/lib/export';
 
 export async function GET() {
   try {
-    const buffer = generateExcel();
+    const buffer = await generateExcel();
     const date = new Date().toISOString().split('T')[0];
 
     return new NextResponse(new Uint8Array(buffer), {

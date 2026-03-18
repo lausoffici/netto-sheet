@@ -1,35 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb, getDefaultMarkup, calculateSellPrice } from '@/lib/db';
+import { sql, getDefaultMarkup, calculateSellPrice } from '@/lib/db';
 import { ProductWithCategory } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
   try {
-    const db = getDb();
-    const defaultMarkup = getDefaultMarkup();
+    const defaultMarkup = await getDefaultMarkup();
     const { searchParams } = new URL(req.url);
     const search = searchParams.get('search') || '';
     const category = searchParams.get('category') || '';
 
-    let query = `
-      SELECT p.*, c.name as category_name, c.markup_percent as category_markup
-      FROM products p
-      JOIN categories c ON p.category_id = c.id
-      WHERE p.is_active = 1
-    `;
-    const params: string[] = [];
+    let products: ProductWithCategory[];
 
-    if (search) {
-      query += ' AND p.name LIKE ?';
-      params.push(`%${search}%`);
+    if (search && category) {
+      products = await sql`
+        SELECT p.*, c.name as category_name, c.markup_percent as category_markup
+        FROM products p
+        JOIN categories c ON p.category_id = c.id
+        WHERE p.is_active = true AND p.name ILIKE ${'%' + search + '%'} AND c.name = ${category}
+        ORDER BY c.name, p.name
+      ` as ProductWithCategory[];
+    } else if (search) {
+      products = await sql`
+        SELECT p.*, c.name as category_name, c.markup_percent as category_markup
+        FROM products p
+        JOIN categories c ON p.category_id = c.id
+        WHERE p.is_active = true AND p.name ILIKE ${'%' + search + '%'}
+        ORDER BY c.name, p.name
+      ` as ProductWithCategory[];
+    } else if (category) {
+      products = await sql`
+        SELECT p.*, c.name as category_name, c.markup_percent as category_markup
+        FROM products p
+        JOIN categories c ON p.category_id = c.id
+        WHERE p.is_active = true AND c.name = ${category}
+        ORDER BY c.name, p.name
+      ` as ProductWithCategory[];
+    } else {
+      products = await sql`
+        SELECT p.*, c.name as category_name, c.markup_percent as category_markup
+        FROM products p
+        JOIN categories c ON p.category_id = c.id
+        WHERE p.is_active = true
+        ORDER BY c.name, p.name
+      ` as ProductWithCategory[];
     }
-    if (category) {
-      query += ' AND c.name = ?';
-      params.push(category);
-    }
-
-    query += ' ORDER BY c.name, p.name';
-
-    const products = db.prepare(query).all(...params) as ProductWithCategory[];
 
     const result = products.map(p => ({
       ...p,

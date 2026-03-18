@@ -3,6 +3,7 @@ import { parsePDF } from '@/lib/pdf-parser';
 import { applyChanges } from '@/lib/diff';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,15 +13,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Falta el nombre del archivo' }, { status: 400 });
     }
 
-    const filePath = path.join(process.cwd(), 'uploads', filename);
+    const filePath = path.join(os.tmpdir(), 'netto-uploads', filename);
     if (!fs.existsSync(filePath)) {
-      return NextResponse.json({ error: 'Archivo no encontrado' }, { status: 404 });
+      return NextResponse.json({ error: 'Archivo no encontrado. Volvé a subir el PDF.' }, { status: 404 });
     }
 
     const buffer = fs.readFileSync(filePath);
     const parseResult = await parsePDF(buffer);
 
-    const result = applyChanges(parseResult.products, parseResult.date, filename);
+    const result = await applyChanges(parseResult.products, parseResult.date, filename);
 
     return NextResponse.json({
       success: true,

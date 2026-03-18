@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import FileUpload from '@/components/FileUpload';
 import DiffReview from '@/components/DiffReview';
+import { Card, CardContent } from '@/components/ui/card';
 import { DiffResult } from '@/lib/types';
 
 interface UploadResponse {
@@ -78,16 +79,16 @@ export default function UploadPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Subir Lista de Precios</h1>
+      <h1 className="text-2xl font-bold tracking-tight mb-6">Subir Lista de Precios</h1>
 
       {error && (
-        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+        <div className="mb-4 p-4 bg-destructive/10 border border-destructive/20 text-destructive rounded-lg text-sm">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="mb-4 p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg">
+        <div className="mb-4 p-4 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm">
           {success}
         </div>
       )}
@@ -95,19 +96,21 @@ export default function UploadPage() {
       {!result && <FileUpload onUpload={handleUpload} loading={uploading} />}
 
       {result && (
-        <div className="bg-white rounded-lg border p-6">
-          <div className="mb-4">
-            <span className="text-sm text-gray-500">Fecha de la lista: </span>
-            <span className="font-medium">{result.date}</span>
-          </div>
-          <DiffReview
-            diff={result.diff}
-            totalParsed={result.total_parsed}
-            onConfirm={handleConfirm}
-            onCancel={handleCancel}
-            loading={confirming}
-          />
-        </div>
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-sm text-muted-foreground mb-4">
+              Fecha de la lista:{' '}
+              <span className="font-medium text-foreground">{result.date}</span>
+            </p>
+            <DiffReview
+              diff={result.diff}
+              totalParsed={result.total_parsed}
+              onConfirm={handleConfirm}
+              onCancel={handleCancel}
+              loading={confirming}
+            />
+          </CardContent>
+        </Card>
       )}
     </div>
   );

@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { FileSpreadsheet } from 'lucide-react';
 import ProductTable from '@/components/ProductTable';
 import SearchBar from '@/components/SearchBar';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ProductWithCategory, Category } from '@/lib/types';
 
 export default function ProductsPage() {
@@ -54,13 +57,11 @@ export default function ProductsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Productos</h1>
-        <button
-          onClick={handleExport}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
-        >
+        <h1 className="text-2xl font-bold tracking-tight">Productos</h1>
+        <Button variant="outline" size="sm" onClick={handleExport}>
+          <FileSpreadsheet className="w-4 h-4 mr-2" />
           Exportar Excel
-        </button>
+        </Button>
       </div>
 
       <SearchBar
@@ -72,13 +73,17 @@ export default function ProductsPage() {
       />
 
       {loading ? (
-        <div className="text-gray-500 text-center py-8">Cargando...</div>
+        <div className="space-y-2">
+          {[...Array(8)].map((_, i) => (
+            <Skeleton key={i} className="h-10 w-full" />
+          ))}
+        </div>
       ) : (
         <>
-          <div className="text-sm text-gray-500 mb-2">
+          <p className="text-sm text-muted-foreground mb-3">
             {products.length} producto{products.length !== 1 ? 's' : ''}
-          </div>
-          <div className="bg-white rounded-lg border overflow-hidden">
+          </p>
+          <div className="rounded-lg border bg-card overflow-hidden">
             <ProductTable products={products} onMarkupChange={handleMarkupChange} />
           </div>
         </>

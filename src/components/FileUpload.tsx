@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { UploadCloud, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface FileUploadProps {
   onUpload: (file: File) => void;
@@ -35,34 +38,40 @@ export default function FileUpload({ onUpload, loading }: FileUploadProps) {
       }}
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
-      className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors ${
+      className={cn(
+        'border-2 border-dashed rounded-xl p-12 text-center transition-colors',
         dragOver
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-gray-300 hover:border-gray-400'
-      } ${loading ? 'opacity-50 pointer-events-none' : ''}`}
+          ? 'border-primary bg-primary/5'
+          : 'border-muted-foreground/25 hover:border-muted-foreground/50',
+        loading && 'opacity-50 pointer-events-none'
+      )}
     >
       {loading ? (
-        <div className="text-gray-500">
-          <div className="animate-spin inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
-          <p>Procesando PDF...</p>
+        <div className="flex flex-col items-center gap-3 text-muted-foreground">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-sm">Procesando PDF...</p>
         </div>
       ) : (
-        <>
-          <p className="text-4xl mb-4">📄</p>
-          <p className="text-lg font-medium text-gray-700 mb-2">
-            Arrastrá el PDF aquí
-          </p>
-          <p className="text-sm text-gray-500 mb-4">o hacé clic para seleccionar</p>
-          <label className="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700 transition-colors">
-            Seleccionar archivo
-            <input
-              type="file"
-              accept=".pdf"
-              onChange={handleChange}
-              className="hidden"
-            />
-          </label>
-        </>
+        <div className="flex flex-col items-center gap-3">
+          <div className="p-4 bg-muted rounded-full">
+            <UploadCloud className="w-8 h-8 text-muted-foreground" />
+          </div>
+          <div>
+            <p className="font-medium text-foreground">Arrastrá el PDF aquí</p>
+            <p className="text-sm text-muted-foreground mt-1">o hacé clic para seleccionar</p>
+          </div>
+          <Button asChild variant="secondary">
+            <label className="cursor-pointer">
+              Seleccionar archivo
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handleChange}
+                className="hidden"
+              />
+            </label>
+          </Button>
+        </div>
       )}
     </div>
   );

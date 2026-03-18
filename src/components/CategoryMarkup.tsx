@@ -2,6 +2,16 @@
 
 import { useState } from 'react';
 import { Category } from '@/lib/types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 
 interface CategoryMarkupProps {
   categories: Category[];
@@ -26,57 +36,61 @@ export default function CategoryMarkup({ categories, defaultMarkup, onUpdate }: 
 
   if (categories.length === 0) {
     return (
-      <p className="text-gray-500 text-sm">
+      <p className="text-muted-foreground text-sm">
         No hay categorías. Subí un PDF para crear categorías automáticamente.
       </p>
     );
   }
 
   return (
-    <div className="border rounded-lg overflow-hidden">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="bg-gray-50 border-b">
-            <th className="text-left px-4 py-3 font-semibold text-gray-600">Categoría</th>
-            <th className="text-center px-4 py-3 font-semibold text-gray-600">Markup %</th>
-            <th className="text-center px-4 py-3 font-semibold text-gray-600">Efectivo</th>
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map(cat => (
-            <tr key={cat.id} className="border-b hover:bg-gray-50">
-              <td className="px-4 py-2">{cat.name}</td>
-              <td className="px-4 py-2 text-center">
-                {editingId === cat.id ? (
-                  <input
-                    type="number"
-                    value={editValue}
-                    onChange={e => setEditValue(e.target.value)}
-                    onBlur={() => saveEdit(cat.id)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') saveEdit(cat.id);
-                      if (e.key === 'Escape') setEditingId(null);
-                    }}
-                    className="w-20 px-2 py-1 border rounded text-center"
-                    autoFocus
-                    placeholder="—"
-                  />
-                ) : (
-                  <button
-                    onClick={() => startEdit(cat)}
-                    className="px-2 py-1 hover:bg-blue-50 rounded cursor-pointer min-w-[3rem]"
-                  >
-                    {cat.markup_percent !== null ? `${cat.markup_percent}%` : '—'}
-                  </button>
-                )}
-              </td>
-              <td className="px-4 py-2 text-center text-gray-500">
-                {cat.markup_percent ?? defaultMarkup}%
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Categoría</TableHead>
+          <TableHead className="text-center">Markup %</TableHead>
+          <TableHead className="text-center">Efectivo</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {categories.map(cat => (
+          <TableRow key={cat.id}>
+            <TableCell className="font-medium">{cat.name}</TableCell>
+            <TableCell className="text-center">
+              {editingId === cat.id ? (
+                <Input
+                  type="number"
+                  value={editValue}
+                  onChange={e => setEditValue(e.target.value)}
+                  onBlur={() => saveEdit(cat.id)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') saveEdit(cat.id);
+                    if (e.key === 'Escape') setEditingId(null);
+                  }}
+                  className="w-20 text-center h-7 text-sm mx-auto"
+                  autoFocus
+                  placeholder="—"
+                />
+              ) : (
+                <button
+                  onClick={() => startEdit(cat)}
+                  className="px-2 py-0.5 rounded text-sm hover:bg-muted transition-colors min-w-[3rem] cursor-pointer"
+                >
+                  {cat.markup_percent !== null ? `${cat.markup_percent}%` : '—'}
+                </button>
+              )}
+            </TableCell>
+            <TableCell className="text-center">
+              {cat.markup_percent !== null ? (
+                <Badge variant="outline">{cat.markup_percent}%</Badge>
+              ) : (
+                <Badge variant="secondary" className="text-muted-foreground">
+                  {defaultMarkup}%
+                </Badge>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

@@ -1,6 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Package, Layers, TrendingUp, FileUp } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface DashboardData {
   totalProducts: number;
@@ -32,45 +37,76 @@ export default function Dashboard() {
   }, []);
 
   if (!data) {
-    return <div className="text-gray-500">Cargando...</div>;
+    return (
+      <div>
+        <Skeleton className="h-8 w-36 mb-6" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {[...Array(3)].map((_, i) => (
+            <Card key={i}>
+              <CardContent className="p-6">
+                <Skeleton className="h-16 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
+      <h1 className="text-2xl font-bold tracking-tight mb-6">Dashboard</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <StatCard label="Productos activos" value={String(data.totalProducts)} />
-        <StatCard label="Categorías" value={String(data.totalCategories)} />
-        <StatCard label="Markup default" value={`${data.defaultMarkup}%`} />
+        <StatCard label="Productos activos" value={String(data.totalProducts)} icon={Package} />
+        <StatCard label="Categorías" value={String(data.totalCategories)} icon={Layers} />
+        <StatCard label="Markup default" value={`${data.defaultMarkup}%`} icon={TrendingUp} />
       </div>
 
       {data.totalProducts === 0 && (
-        <div className="bg-white rounded-lg border p-8 text-center">
-          <p className="text-4xl mb-4">📄</p>
-          <p className="text-lg font-medium text-gray-700 mb-2">
-            No hay productos cargados
-          </p>
-          <p className="text-gray-500 mb-4">
-            Subí un PDF de la lista de precios para comenzar
-          </p>
-          <a
-            href="/upload"
-            className="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Subir PDF
-          </a>
-        </div>
+        <Card>
+          <CardContent className="p-12 flex flex-col items-center text-center gap-4">
+            <div className="p-4 bg-muted rounded-full">
+              <FileUp className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <div>
+              <p className="font-semibold text-foreground">No hay productos cargados</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Subí un PDF de la lista de precios para comenzar
+              </p>
+            </div>
+            <Button asChild>
+              <Link href="/upload">Subir PDF</Link>
+            </Button>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon: React.ElementType;
+}) {
   return (
-    <div className="bg-white rounded-lg border p-6">
-      <div className="text-3xl font-bold text-gray-800">{value}</div>
-      <div className="text-sm text-gray-500 mt-1">{label}</div>
-    </div>
+    <Card>
+      <CardContent className="p-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="text-3xl font-bold tracking-tight mt-1">{value}</p>
+          </div>
+          <div className="p-2 bg-primary/10 rounded-md">
+            <Icon className="w-5 h-5 text-primary" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
