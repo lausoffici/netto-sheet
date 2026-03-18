@@ -74,6 +74,8 @@ function startNextProd() {
     return;
   }
 
+  const logPath = path.join(userData, "server.log");
+  const logStream = fs.openSync(logPath, "a");
   nextProcess = spawn(nodeBin, ["server.js"], {
     cwd: standaloneDir,
     windowsHide: true,
@@ -84,7 +86,7 @@ function startNextProd() {
       HOSTNAME: "127.0.0.1",
       NETTO_DATA_DIR: userData,
     },
-    stdio: "ignore",
+    stdio: ["ignore", logStream, logStream],
   });
 
   nextProcess.on("error", (err) => {

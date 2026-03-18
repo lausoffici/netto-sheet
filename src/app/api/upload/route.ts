@@ -48,9 +48,11 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Upload error:', error);
+    const err = error as Error;
+    console.error('Upload error:', err?.message ?? error);
+    console.error('Stack:', err?.stack);
     return NextResponse.json(
-      { error: 'Error al procesar el PDF' },
+      { error: 'Error al procesar el PDF', detail: err?.message },
       { status: 500 }
     );
   }

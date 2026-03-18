@@ -9,8 +9,11 @@ import type { ParsedProduct, ParseResult } from './types';
  * Category headers are typically lines in uppercase without prices.
  */
 export async function parsePDF(buffer: Buffer): Promise<ParseResult> {
+  console.log('[pdf-parser] Iniciando parseo, buffer size:', buffer.length);
   const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js');
+  console.log('[pdf-parser] pdf-parse importado OK');
   const data = await pdfParse(buffer);
+  console.log('[pdf-parser] Texto extraído, length:', data.text?.length, 'páginas:', data.numpages);
   const text: string = data.text;
 
   const lines = text.split('\n').map((l: string) => l.trim()).filter((l: string) => l.length > 0);
